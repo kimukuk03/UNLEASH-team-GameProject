@@ -1,6 +1,7 @@
 # 지하 연구소 맵 (튜토리얼 + 중반 전투) — 작업 문서
 
-보스방 **입구 직전까지**의 탑다운 연구소 맵입니다. 보스맵은 만들지 않았습니다.
+탑다운 연구소 맵입니다. 보스 전실(Z10) 위에 **보스방 Z11** 이 추가되어 보스 처치까지 플레이할 수 있습니다.
+게임 전체 디자인(적/보스 패턴/빛 규칙)은 루트의 `UNLEASH_Design_Document.md` 를 보세요.
 
 | 항목 | 경로 |
 |---|---|
@@ -139,6 +140,17 @@ Z0 로비 → Z1 비상등 복도 → Z2 첫 습격 → Z3 도주 → Z4 조명�
 11. Z10 도착 시 "PROTOTYPE END" 문구.
 12. 벽·닫힌 문·큰 소품에 총을 쏘면 총알이 사라지는지 / 적에게는 기존처럼 맞는지("Hit!").
 
+## 전투 확장 (스피터 · 보스 · 체크포인트)
+
+- 빌드 전에 **UNLEASH ▸ Enemies ▸ Build Enemy Assets** 를 먼저 실행해야 합니다 (`LabSpitter` / `LabBoss` 프리팹이 없으면 맵 빌더가 중단).
+- **스피터 배치**: C0 중앙 복도(첫 등장 + 경고문), C1 화학실(근접 1 대체), C4 봉쇄(구석 2, `Mobs_C4_Spitters`), Z8 동쪽 골목 끝, Z9 디펜스 4·6웨이브(`rangedCount`).
+  스피터는 `Monster` 가 아니라서 MobController 에 등록되지 않지만, 그룹 자식이라 `LabEncounter` 가 함께 활성화합니다.
+- **보스방 Z11** (59,155)-(89,178): `Door_BossRoom` 은 디펜스 완료 시 잠금 해제(자동문). 입구 트리거 `Encounters/BossArena_Trigger`(`LabBossArena`)가
+  문 잠금 · 카메라 줌 · 보스 기상 · 체력바 · 2페이즈 경보/증원 · 처치 후 개방 · 사망 시 리셋을 담당합니다. 보스 이동 범위는 `LabBoss.arenaBounds`.
+- **체크포인트** (`Checkpoint_*`): R2, C5, C7, Z10. **보급품** (`Pickup_*`): 구급상자 6, 배터리 5.
+- 씬 루트 `GameSystems`: `LabGameBootstrap`(플레이어 체력/리스폰, 손전등 배터리, 카메라 리그, HUD 를 런타임에 부착) + `LabSfx`(효과음 아이디 ↔ 클립 표).
+- Z10 의 `LabLevelEnd`("PROTOTYPE END")는 제거했습니다. 마커 `BossRoomEntrance_End` 는 Validate 용으로 남아 있습니다.
+
 ## 알려진 제한
 
 - 기존 적 AI 는 길찾기 없이 플레이어 방향으로 직선 이동합니다. 엄폐물·문틀 모서리 뒤에서는 걸릴 수 있어서,
@@ -155,3 +167,15 @@ Z0 로비 → Z1 비상등 복도 → Z2 첫 습격 → Z3 도주 → Z4 조명�
     PNG 원본은 그대로이며, 이 에셋을 쓰던 기존 씬/프리팹은 없었습니다.
 - **수정하지 않은 것**: `Combat_Test.unity`, Player/Bullet/TestMob/MobController/Flashlight/등명기 프리팹, Monster·Flashlight·PlayerMover 등 모든 기존 스크립트, 카메라 설정.
 - **새 파일**: `Assets/_Game/Maps/Laboratory/` 이하 전부.
+- **전투 확장 때 수정**: `LaboratoryMapBuilder.cs`(Z11, 스피터, 체크포인트, 보급품, GameSystems), `LabDefenseEvent.cs`(`rangedCount`, `rangedPrefab`),
+  `LabMobUtil.cs`(`ILabAggro` 전달), `LabMob.prefab`(보호막 · LabMobCombat · 히트 릴레이 추가, maxHp 42). 새 파일 `LabBossArena.cs`.
+
+## 비주얼 리워크 / Debug Mode (추가)
+
+- 캐릭터는 연구소 타일셋(16 PPU)의 cast 시트를 재채색한 4방향 픽셀 캐릭터로 통일했다.
+  - 플레이어: `LabPlayerVisual` (런타임, `LabGameBootstrap.playerSkin` 지정 시) — Player.prefab 무수정
+  - 근접 `LabMob`: `Sprite/M2Visual` 이름은 유지, 컴포넌트를 `LabCharacterAnimator` + `LabMobVisual` 로 교체 (Husk 스킨)
+  - 스피터 / 보스: `UNLEASH ▸ Enemies ▸ Build Enemy Assets` 가 다시 만든다
+- 총알/총구 화염: `Characters/Prefabs/LabBullet`, `LabMuzzleFlash` (원본 프리팹의 Variant). 맵 빌더가 씬의 플레이어 인스턴스 `GunController` 에 오버라이드로 지정한다.
+- 카메라 직교 크기 6 → 5.5, 보스방 줌 8.5 → 7.5.
+- Debug Mode: F1 (에디터/개발 빌드 전용). 사용법은 프로젝트 루트 `UNLEASH_Design_Document.md` 10절.

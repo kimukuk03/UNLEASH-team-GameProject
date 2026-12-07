@@ -23,6 +23,13 @@ namespace Unleash.Laboratory
             {
                 SetAggroRadius(ranges[i], worldRadius);
             }
+
+            // Monster 가 아닌 새 적(원거리 스피터 등)은 ILabAggro 로 감지 반경을 받는다.
+            Unleash.Gameplay.ILabAggro[] others = root.GetComponentsInChildren<Unleash.Gameplay.ILabAggro>(true);
+            for (int i = 0; i < others.Length; i++)
+            {
+                others[i].SetAggroRadius(worldRadius);
+            }
         }
 
         public static void SetAggroRadius(DetectRange range, float worldRadius)

@@ -10,6 +10,8 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
+using Unleash.Enemies;
+using Unleash.Gameplay;
 using Object = UnityEngine.Object;
 
 namespace Unleash.Laboratory.EditorTools
@@ -42,6 +44,9 @@ namespace Unleash.Laboratory.EditorTools
         private const string PlayerPrefabPath = "Assets/_Game/Prefabs/Player.prefab";
         private const string MobControllerPrefabPath = "Assets/_Game/Prefabs/TestMob/MobController.prefab";
         private const string TestMobPrefabPath = "Assets/_Game/Prefabs/TestMob/TestMob.prefab";
+        private const string SpitterPrefabPath = "Assets/_Game/Enemies/Prefabs/LabSpitter.prefab";
+        private const string BossPrefabPath = "Assets/_Game/Enemies/Prefabs/LabBoss.prefab";
+        private const string SfxDir = "Assets/_Game/Enemies/Audio";
         private const string LitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
@@ -53,7 +58,8 @@ namespace Unleash.Laboratory.EditorTools
         private const int D9 = 10;
 
         /// <summary>연구소 씬 카메라 크기 (5 → 6: 좁은 복도/대형 홀에서 주변을 더 넓게 보이게).</summary>
-        private const float CameraOrthoSize = 6f;
+        // 캐릭터를 16 PPU 타일셋 밀도로 줄인 뒤(플레이어 약 1.4 유닛) 6 → 5.5: 한 화면 세로 11 타일
+        private const float CameraOrthoSize = 5.5f;
 
         /// <summary>연구소 씬 플레이어 Body 스케일 (프리팹 기본 0.5 → 0.44, 화면 높이 2.0 → 1.76).</summary>
         private const float PlayerBodyScale = 0.44f;
@@ -818,7 +824,7 @@ namespace Unleash.Laboratory.EditorTools
         /// </summary>
         private class LabLayout
         {
-            public const int OX = -8, OY = -8, W = 124, H = 176;
+            public const int OX = -8, OY = -8, W = 124, H = 200;
             public readonly Cell[,] cells = new Cell[W, H];
             public readonly int[,] zoneOf = new int[W, H];
             public readonly List<Zone> zones = new List<Zone>();
@@ -869,6 +875,8 @@ namespace Unleash.Laboratory.EditorTools
                 AddZone(new Zone("C7_Security", 65, 111, 82, 117, "bluedot", "server"));
                 AddZone(new Zone("Z9_Defense", 62, 111 + D9, 85, 130 + D9, "bluedot", "reactor"));
                 AddZone(new Zone("Z10_BossAnte", 68, 134 + D9, 79, 141 + D9, "checker", "reactor"));
+                // Z11 보스방: 보스방 문(y 152~153) 바로 위. 31x24 칸 원형 경기장 느낌의 격리 실험실.
+                AddZone(new Zone("Z11_BossArena", 59, 155, 89, 178, "darkplate", "contain"));
 
                 // 문: 종류, 왼쪽 x, 벽면 아래 y, 위쪽 연결칸 여부, 자동 열림, 잠김
                 AddDoor("Door_LobbyExit", "slide_lobby", 8, 12, true, "Z1_Corridor", true, false);
@@ -897,7 +905,8 @@ namespace Unleash.Laboratory.EditorTools
                 DoorDef gr = AddDoor("Gate_Boss_R", "shutter_reactor", 74, 131 + D9, true, "Z10_BossAnte", false, true);
                 gl.openDuration = 45f;
                 gr.openDuration = 45f;
-                AddDoor("Door_BossRoom", "shutter_contain", 73, 142 + D9, false, null, false, true);
+                // 보스방 문: 디펜스(셔터 개방) 완료 시 잠금 해제 → 다가가면 열림. 보스전 시작 시 다시 잠김.
+                AddDoor("Door_BossRoom", "shutter_contain", 73, 142 + D9, true, "Z11_BossArena", true, true);
             }
 
             public Zone Z(string name)
@@ -1071,6 +1080,8 @@ namespace Unleash.Laboratory.EditorTools
             public Tilemap floor, decals, faces, capsA, capsB, capsC, collision;
             public Dictionary<string, RuntimeAnimatorController> doorCtrls;
             public GameObject labMob;
+            public GameObject spitter;
+            public GameObject boss;
             public GameObject mobControllerPrefab;
             public Dictionary<string, LabDoor> doorByName = new Dictionary<string, LabDoor>();
         }
@@ -1082,6 +1093,12 @@ namespace Unleash.Laboratory.EditorTools
             m.doorCtrls = doorCtrls;
             m.labMob = labMob;
             m.mobControllerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MobControllerPrefabPath);
+            m.spitter = AssetDatabase.LoadAssetAtPath<GameObject>(SpitterPrefabPath);
+            m.boss = AssetDatabase.LoadAssetAtPath<GameObject>(BossPrefabPath);
+            if (m.spitter == null || m.boss == null)
+            {
+                throw new Exception("[LaboratoryMapBuilder] 적 프리팹이 없습니다. 먼저 UNLEASH ▸ Enemies ▸ Build Enemy Assets 를 실행하세요.");
+            }
 
             GameObject root = new GameObject("LaboratoryMap");
             m.root = root.transform;
@@ -1133,6 +1150,8 @@ namespace Unleash.Laboratory.EditorTools
             BuildC7Security(m);
             BuildZ9Defense(m);
             BuildZ10BossAnte(m);
+            BuildZ11BossArena(m);
+            BuildGameplayExtras(m);
 
             return root;
         }
@@ -1496,6 +1515,16 @@ namespace Unleash.Laboratory.EditorTools
             return mob;
         }
 
+        /// <summary>원거리 적(스피터). Monster 가 아니므로 MobController 에 등록되지 않지만, 그룹 자식으로 두면 LabEncounter 가 같이 켠다.</summary>
+        private static GameObject Spitter(MapCtx m, GameObject group, float x, float y, bool active = true)
+        {
+            GameObject sp = (GameObject)PrefabUtility.InstantiatePrefab(m.spitter, group.transform);
+            sp.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+            sp.name = "LabSpitter_" + group.transform.childCount;
+            sp.SetActive(active);
+            return sp;
+        }
+
         private static Transform Marker(MapCtx m, Transform parent, string name, float x, float y)
         {
             GameObject go = Child(name, parent, new Vector2(x + 0.5f, y + 0.5f));
@@ -1571,6 +1600,10 @@ namespace Unleash.Laboratory.EditorTools
             else if (value is Color)
             {
                 p.colorValue = (Color)value;
+            }
+            else if (value is Rect)
+            {
+                p.rectValue = (Rect)value;
             }
             else
             {
@@ -1939,6 +1972,9 @@ namespace Unleash.Laboratory.EditorTools
             GameObject roam = MobGroup(m, "Mobs_C0_Roam");
             Mob(m, roam, 33, 86, false);
             Mob(m, roam, 51, 85, false);
+            // 원거리 적 첫 등장: 긴 직선 복도 + 벽 돌출 엄폐물 → 착탄 예고(초록 원)를 읽고 피하는 법을 배운다.
+            Spitter(m, roam, 39, 86, false);
+            Hint(m, "SpitterIntro", new Vector2(56f, 85.2f), "ACID SPITTER AHEAD  -  MOVE OFF THE GREEN RINGS", LabHint.Mode.Proximity, 4.5f, HintRed, false, 0f, 2.2f);
             LabEncounter e = Encounter(m, "C0_Roam", new Vector2(68f, 86.5f), new Vector2(2f, 5f));
             SetArray(e, "enemyGroups", new Object[] { roam });
             SetProp(e, "aggroRadius", 6f);
@@ -1990,7 +2026,7 @@ namespace Unleash.Laboratory.EditorTools
             Mob(m, group, 23, 77, false);
             Mob(m, group, 31, 74, false);
             Mob(m, group, 34, 77, false);
-            Mob(m, group, 27, 73, false);
+            Spitter(m, group, 27, 73, false); // 화학자 출신 스피터가 전력 패널을 지킨다
             LabEncounter e = Encounter(m, "C1_Chemistry", new Vector2(29f, 79.5f), new Vector2(4f, 2f));
             SetArray(e, "enemyGroups", new Object[] { group });
             SetProp(e, "aggroRadius", 6f);
@@ -2138,8 +2174,14 @@ namespace Unleash.Laboratory.EditorTools
             Hint(m, "LockdownExit", new Vector2(46.5f, 111.8f), "EXIT  ^", LabHint.Mode.Proximity, 2.5f, HintWhite, false, 0f, 2.2f);
 
             // 입구(남동쪽)에서 2칸만 들어와도 걸리도록 방 대부분을 덮는다 (출구로 바로 가는 길도 포함).
+            // 봉쇄 중 양쪽 구석 스피터 2 → 표본들이 몰려오는 동안 바닥을 막아 계속 움직이게 만든다.
+            GameObject spitters = MobGroup(m, "Mobs_C4_Spitters");
+            Spitter(m, spitters, 23, 112, false);
+            Spitter(m, spitters, 48, 111, false);
             LabEncounter e = Encounter(m, "C4_Lockdown", new Vector2(35f, 109.5f), new Vector2(26f, 6f));
             SetProp(e, "delay", 0.3f);
+            SetArray(e, "enemyGroups", new Object[] { spitters });
+            SetProp(e, "staggerInterval", 1.2f);
             SetArray(e, "doorsToClose", new Object[] { D(m, "Door_LockdownEntry") });
             SetArray(e, "doorsToOpen", new Object[] { D(m, "Door_Cell_A"), D(m, "Door_Cell_B"), D(m, "Door_Cell_C") });
             SetArray(e, "doorsToUnlock", new Object[] { D(m, "Door_LockdownExit"), D(m, "Door_LockdownEntry") });
@@ -2232,6 +2274,7 @@ namespace Unleash.Laboratory.EditorTools
             Mob(m, east, 90, 105, false);
             Mob(m, east, 90, 107, false);
             Mob(m, east, 88, 106, false);
+            Spitter(m, east, 92, 106, false); // 좁은 골목 끝에서 침 → 폭 3칸 통로가 산성으로 막힌다
 
             LabHint warn = Hint(m, "BothSides", new Vector2(74f, 102.6f), "THEY'RE COMING FROM BOTH SIDES!", LabHint.Mode.Manual, 0f, HintRed, true, 5f);
             Hint(m, "ReactorAccess", new Vector2(73.9f, 105.2f), "REACTOR ACCESS", LabHint.Mode.Proximity, 4f, HintWhite, false, 0f, 2.6f);
@@ -2323,8 +2366,9 @@ namespace Unleash.Laboratory.EditorTools
             SetArray(ev, "gates", new Object[] { D(m, "Gate_Boss_L"), D(m, "Gate_Boss_R") });
             SetProp(ev, "gateOpenDuration", 45f);
             SetArray(ev, "lockBehind", new Object[] { D(m, "Door_SecurityToDefense") });
-            SetArray(ev, "unlockOnComplete", new Object[] { D(m, "Door_SecurityToDefense") });
+            SetArray(ev, "unlockOnComplete", new Object[] { D(m, "Door_SecurityToDefense"), D(m, "Door_BossRoom") });
             SetProp(ev, "enemyPrefab", m.labMob);
+            SetProp(ev, "rangedPrefab", m.spitter);
             SetProp(ev, "waveGroup", waveGroup.transform);
             SetArray(ev, "wavePoints", points.ToArray());
             SetProp(ev, "maxAlive", 10);
@@ -2337,6 +2381,7 @@ namespace Unleash.Laboratory.EditorTools
             // 웨이브 구성 (시간, 마리 수, 포인트) : W=0,1  E=2,3  N=4,5  S=6,7
             float[] times = { 1f, 7f, 13f, 20f, 27f, 34f, 40f };
             int[] counts = { 3, 3, 4, 4, 4, 4, 3 };
+            int[] ranged = { 0, 0, 0, 1, 0, 2, 0 };
             int[][] idx =
             {
                 new[] { 0, 2, 4 },
@@ -2355,6 +2400,7 @@ namespace Unleash.Laboratory.EditorTools
                 SerializedProperty w = waves.GetArrayElementAtIndex(i);
                 w.FindPropertyRelative("startTime").floatValue = times[i];
                 w.FindPropertyRelative("count").intValue = counts[i];
+                w.FindPropertyRelative("rangedCount").intValue = ranged[i];
                 SerializedProperty pi = w.FindPropertyRelative("pointIndices");
                 pi.arraySize = idx[i].Length;
                 for (int k = 0; k < idx[i].Length; k++)
@@ -2388,11 +2434,150 @@ namespace Unleash.Laboratory.EditorTools
             Decal(m, 70, 137 + d, Radiation);
             Decal(m, 77, 137 + d, Radiation);
 
-            GameObject endMarker = Child("BossRoomEntrance_End", m.markers, new Vector2(74f, 139f + d));
-            TriggerBox(endMarker, new Vector2(10f, 3f));
-            LabHint end = Hint(m, "End", new Vector2(74f, 137f + d), "BOSS AREA AHEAD\n- PROTOTYPE END -", LabHint.Mode.Manual, 0f, HintRed, true, 0f, 4f);
-            LabLevelEnd le = endMarker.AddComponent<LabLevelEnd>();
-            SetProp(le, "endHint", end);
+            // 보스 전실 = 마지막 체크포인트 (보스전에서 죽으면 여기서 다시 시작). 마커 이름은 점검 도구용으로 유지.
+            Child("BossRoomEntrance_End", m.markers, new Vector2(74f, 139f + d));
+            Hint(m, "BossDoor", new Vector2(74f, 140.2f + d), "QUARANTINE : RESEARCH TEAM M-0\nDO NOT OPEN", LabHint.Mode.Proximity, 4f, HintRed, true, 0f, 2.6f);
+            Hint(m, "AnteSafe", new Vector2(74f, 135.6f + d), "LAST SAFE POINT", LabHint.Mode.Proximity, 3f, HintWhite, false, 0f, 2.2f);
+        }
+
+        // Z11 보스방 ─ "M-0 : THE FACULTY". 들어오면 문이 잠기고 보스가 깨어난다. 2 페이즈에 경보 + 환풍구 증원.
+        private static void BuildZ11BossArena(MapCtx m)
+        {
+            Zone a = m.L.Z("Z11_BossArena");
+            Transform lights = Child("Z11_BossArena", m.lights).transform;
+            List<Light2D> ambient = new List<Light2D>();
+            ambient.Add(AddLight(m, lights, "Ambient_Center", new Vector2(74.5f, 167f), new Color(0.75f, 0.45f, 0.95f), 0.5f, 15f, 4f, LabFlickerLight.Pattern.SoftBreath, 0.25f, 0.8f));
+            ambient.Add(AddLight(m, lights, "Tube_SW", new Vector2(63f, 159f), new Color(0.8f, 0.9f, 1f), 0.55f, 6f, 1f, LabFlickerLight.Pattern.BrokenFlicker, 0.5f, 0.3f));
+            ambient.Add(AddLight(m, lights, "Tube_SE", new Vector2(86f, 159f), new Color(0.8f, 0.9f, 1f), 0.55f, 6f, 1f, LabFlickerLight.Pattern.BrokenFlicker, 0.7f, 0.3f));
+            ambient.Add(AddLight(m, lights, "Tank_Glow_NW", new Vector2(64f, 176f), new Color(0.45f, 1f, 0.5f), 0.6f, 5f, 0.5f, LabFlickerLight.Pattern.SoftBreath, 0.6f, 0.5f));
+            ambient.Add(AddLight(m, lights, "Tank_Glow_NE", new Vector2(85f, 176f), new Color(0.45f, 1f, 0.5f), 0.6f, 5f, 0.5f, LabFlickerLight.Pattern.SoftBreath, 0.5f, 0.5f));
+
+            List<Light2D> alarms = new List<Light2D>();
+            Color red = new Color(1f, 0.15f, 0.1f);
+            Vector2[] ap = { new Vector2(61f, 157f), new Vector2(88f, 157f), new Vector2(61f, 177f), new Vector2(88f, 177f) };
+            foreach (Vector2 p in ap)
+            {
+                alarms.Add(AddLight(m, lights, "Alarm", p, red, 1.2f, 9f, 0.5f, LabFlickerLight.Pattern.AlarmPulse, 1.2f, 0.1f));
+            }
+
+            GameObject victory = Child("Victory_Lights", lights);
+            AddLight(m, victory.transform, "Clean_Light", new Vector2(74.5f, 167f), new Color(0.85f, 1f, 0.9f), 0.9f, 16f, 5f);
+            victory.SetActive(false);
+
+            // 북쪽 벽: 깨진 표본 수조들 (여기서 나왔다), 관찰창
+            Prop(m, "specimen_tank", 63f, 178f, true);
+            Prop(m, "specimen_tank", 67f, 178f, true);
+            Prop(m, "specimen_tank", 82f, 178f, true);
+            Prop(m, "specimen_tank", 86f, 178f, true);
+            AnimProp(m, m.props, "slime_tank", new Vector2(74.5f, 178f), 8f, true);
+            WallDecor(m, "observation_window", 70f, 179f);
+            WallDecor(m, "observation_window", 79f, 179f);
+            Prop(m, "cryo_pod_open", 60.5f, 170f, true);
+            Prop(m, "quarantine_bed", 88f, 166f, true);
+            Prop(m, "hazard_barrier", 60.5f, 162f, false);
+            Prop(m, "hazard_barrier", 88.5f, 161f, false);
+
+            for (int x = 60; x <= 88; x += 4)
+            {
+                Decal(m, x, 155, HazardH);
+            }
+
+            int[,] gore = { { 70, 168 }, { 77, 165 }, { 74, 171 }, { 66, 163 }, { 83, 170 }, { 72, 160 }, { 80, 174 }, { 64, 172 } };
+            for (int i = 0; i < gore.GetLength(0); i++)
+            {
+                Decal(m, gore[i, 0], gore[i, 1], i % 3 == 0 ? Slime : i % 3 == 1 ? Blood : Splat);
+            }
+
+            Decal(m, 74, 166, Biohazard);
+            Decal(m, 75, 166, Biohazard);
+            Decal(m, 68, 166, Crack);
+            Decal(m, 81, 162, Crack);
+            Hint(m, "ArenaLog", new Vector2(74.5f, 156.6f), "\"WE WERE TOLD IT WOULD MAKE US ONE TEAM.\"", LabHint.Mode.Proximity, 3f, HintRed, false, 0f, 2.2f);
+
+            // 보스
+            GameObject boss = (GameObject)PrefabUtility.InstantiatePrefab(m.boss, m.enemies);
+            boss.transform.position = new Vector3(74.5f, 168f, 0f);
+            LabBoss lb = boss.GetComponent<LabBoss>();
+            SetProp(lb, "arenaBounds", new Rect(62f, 156f, 25f, 16f));
+
+            // 등명기 6대 (보스 핵심 기믹: 3대 이상 동시에 비추면 Groggy)
+            UnityEngine.Random.InitState(1101);
+            LabSearchlightBuilder.Place(m.props, new Vector2(74.5f, 169f));
+
+            // 보스 소환 패턴용 환풍구
+            GameObject adds = MobGroup(m, "Mobs_Z11_Adds");
+            Transform addRoot = Child("Z11_AddPoints", m.markers).transform;
+            Transform v1 = Marker(m, addRoot, "Vent_W", 60, 175);
+            Transform v2 = Marker(m, addRoot, "Vent_E", 88, 175);
+            Decal(m, 60, 175, Drain);
+            Decal(m, 88, 175, Drain);
+
+            GameObject trig = Child("BossArena_Trigger", m.encounters, new Vector2(74.5f, 158.5f));
+            TriggerBox(trig, new Vector2(14f, 2f));
+            LabBossArena arena = trig.AddComponent<LabBossArena>();
+            SetPropAny(arena, "boss", lb);
+            SetPropAny(arena, "entryDoor", D(m, "Door_BossRoom"));
+            SetPropAny(arena, "addPrefab", m.labMob);
+            SetPropAny(arena, "addGroup", adds.transform);
+            SetArray(arena, "addPoints", new Object[] { v1, v2 });
+            Transform puff = m.systems.Find("FX_SpawnPuff_Template");
+            if (puff != null)
+            {
+                SetPropAny(arena, "spawnEffectPrefab", puff.gameObject);
+            }
+
+            SetArray(arena, "alarmLights", alarms.ToArray());
+            SetArray(arena, "ambientLights", ambient.ToArray());
+            SetArray(arena, "activateOnVictory", new Object[] { victory });
+        }
+
+        private static void SetPropAny(Object target, string prop, Object value)
+        {
+            SetProp(target, prop, (object)value);
+        }
+
+        // ── 전투 보조: 체크포인트(휴식 공간) + 보급품 ──
+        private static void Checkpoint(MapCtx m, string zoneName, Vector2 respawn)
+        {
+            Zone z = m.L.Z(zoneName);
+            GameObject go = Child("Checkpoint_" + zoneName, m.encounters, z.Center);
+            TriggerBox(go, z.Size - new Vector2(1f, 1f));
+            GameObject rp = Child("RespawnPoint", go.transform);
+            rp.transform.position = new Vector3(respawn.x, respawn.y, 0f);
+            LabCheckpoint cp = go.AddComponent<LabCheckpoint>();
+            SetPropAny(cp, "respawnPoint", rp.transform);
+            string label = zoneName.Substring(zoneName.IndexOf('_') + 1).ToUpperInvariant();
+            SetProp(cp, "label", label);
+        }
+
+        private static void Pickup(MapCtx m, LabPickup.Kind kind, float x, float y)
+        {
+            GameObject go = Child("Pickup_" + kind, m.props, new Vector2(x, y));
+            LabPickup p = go.AddComponent<LabPickup>();
+            SetProp(p, "kind", (int)kind);
+            SetProp(p, "amount", kind == LabPickup.Kind.Medkit ? 40f : 50f);
+        }
+
+        private static void BuildGameplayExtras(MapCtx m)
+        {
+            // 휴식 공간 = 체크포인트 (첫 방문 시 체력 회복)
+            Checkpoint(m, "R2_Lounge", new Vector2(61f, 57.5f));
+            Checkpoint(m, "C5_BreakRoom", new Vector2(47.5f, 119.5f));
+            Checkpoint(m, "C7_Security", new Vector2(73.5f, 114f));
+            Checkpoint(m, "Z10_BossAnte", new Vector2(74f, 146f));
+
+            // 보급품: 위험한 선택 방(화학실 → 저장실)일수록 보상이 크다
+            Pickup(m, LabPickup.Kind.Medkit, 41.5f, 76.5f);
+            Pickup(m, LabPickup.Kind.Medkit, 43.5f, 76.5f);
+            Pickup(m, LabPickup.Kind.Battery, 40.5f, 79.5f);
+            Pickup(m, LabPickup.Kind.Battery, 12.5f, 84.5f);   // 생물실 (탐색 보상)
+            Pickup(m, LabPickup.Kind.Medkit, 62.5f, 56.5f);    // 직원 휴게실
+            Pickup(m, LabPickup.Kind.Battery, 52.5f, 118.5f);  // 휴게실 (봉쇄 직후)
+            Pickup(m, LabPickup.Kind.Medkit, 75.5f, 112.5f);   // 보안실 (디펜스 직전)
+            Pickup(m, LabPickup.Kind.Medkit, 71.5f, 147.5f);   // 보스 전실
+            Pickup(m, LabPickup.Kind.Battery, 76.5f, 147.5f);
+            Pickup(m, LabPickup.Kind.Medkit, 61.5f, 158.5f);   // 보스방 구석 (위험 감수)
+            Pickup(m, LabPickup.Kind.Medkit, 87.5f, 158.5f);
         }
 
         // ═════════════════════════ 8. 씬 구성 ═════════════════════════
@@ -2433,6 +2618,84 @@ namespace Unleash.Laboratory.EditorTools
             camGo.AddComponent<UniversalAdditionalCameraData>();
             CameraFollow follow = camGo.AddComponent<CameraFollow>();
             follow.target = player.transform;
+
+            // 전투 보조 시스템 (플레이어 체력/사망/리스폰, 손전등 배터리, 카메라 흔들림, HUD) + 사운드 훅
+            GameObject systems = new GameObject("GameSystems");
+            LabGameBootstrap boot = systems.AddComponent<LabGameBootstrap>();
+            GameObject startMarker = GameObject.Find("LaboratoryMap/Markers/PlayerStart");
+            if (startMarker != null)
+            {
+                SetProp(boot, "playerStart", startMarker.transform);
+            }
+
+            LabSfx sfx = systems.AddComponent<LabSfx>();
+            FillSfx(sfx);
+
+            // 플레이어 픽셀 외형 + 예광탄/총구 화염 (씬 인스턴스 오버라이드만, Player.prefab 원본 무수정)
+            if (!Unleash.Enemies.EditorTools.LabWeaponFxBuilder.ApplyToScene())
+            {
+                Debug.LogWarning("[LaboratoryMapBuilder] 무기/플레이어 외형 연결 실패 (UNLEASH/Characters/Build Weapon FX 먼저 실행).");
+            }
+        }
+
+        private static void FillSfx(LabSfx sfx)
+        {
+            // id, 볼륨, 클립 파일들 (SfxDir 기준 또는 Assets/ 로 시작하는 전체 경로)
+            object[][] table =
+            {
+                new object[] { "spit", 0.7f, "sfx_spit" },
+                new object[] { "acid_splat", 0.7f, "sfx_acid_splat" },
+                new object[] { "acid_burn", 0.45f, "sfx_acid_burn" },
+                new object[] { "spitter_charge", 0.55f, "sfx_spitter_charge" },
+                new object[] { "spitter_alert", 0.5f, "sfx_spitter_alert" },
+                new object[] { "spitter_die", 0.7f, "sfx_spitter_die" },
+                new object[] { "mob_die", 0.7f, "sfx_mob_die" },
+                new object[] { "mob_swipe", 0.55f, "sfx_mob_swipe", "Assets/_Game/Prefabs/TestMob/Audio/clawSwip.wav" },
+                new object[] { "enemy_hit", 0.5f, "Assets/_Game/Prefabs/TestMob/Audio/Hit.wav" },
+                new object[] { "shield_break", 0.6f, "sfx_shield_break" },
+                new object[] { "deflect", 0.35f, "sfx_deflect" },
+                new object[] { "ricochet", 0.35f, "sfx_ricochet" },
+                new object[] { "player_hurt", 0.8f, "sfx_player_hurt" },
+                new object[] { "player_die", 0.9f, "sfx_player_die" },
+                new object[] { "pickup", 0.6f, "sfx_pickup" },
+                new object[] { "checkpoint", 0.6f, "sfx_checkpoint" },
+                new object[] { "flash_off", 0.5f, "sfx_flash_off" },
+                new object[] { "boss_roar", 1f, "sfx_boss_roar" },
+                new object[] { "boss_scream", 1f, "sfx_boss_scream" },
+                new object[] { "boss_inhale", 0.7f, "sfx_boss_inhale" },
+                new object[] { "boss_slam", 1f, "sfx_boss_slam" },
+                new object[] { "boss_swipe", 0.8f, "sfx_boss_swipe" },
+                new object[] { "boss_windup", 0.6f, "sfx_boss_windup" },
+                new object[] { "boss_lunge", 0.8f, "sfx_boss_lunge" },
+                new object[] { "boss_guard", 0.7f, "sfx_boss_guard" },
+                new object[] { "boss_die", 1f, "sfx_boss_die" },
+            };
+
+            SerializedObject so = new SerializedObject(sfx);
+            SerializedProperty entries = so.FindProperty("entries");
+            entries.arraySize = table.Length;
+            for (int i = 0; i < table.Length; i++)
+            {
+                SerializedProperty e = entries.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("id").stringValue = (string)table[i][0];
+                e.FindPropertyRelative("volume").floatValue = (float)table[i][1];
+                SerializedProperty clips = e.FindPropertyRelative("clips");
+                clips.arraySize = table[i].Length - 2;
+                for (int c = 2; c < table[i].Length; c++)
+                {
+                    string f = (string)table[i][c];
+                    string path = f.StartsWith("Assets/") ? f : SfxDir + "/" + f + ".wav";
+                    AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                    if (clip == null)
+                    {
+                        Debug.LogWarning("[LaboratoryMapBuilder] 효과음 없음: " + path);
+                    }
+
+                    clips.GetArrayElementAtIndex(c - 2).objectReferenceValue = clip;
+                }
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

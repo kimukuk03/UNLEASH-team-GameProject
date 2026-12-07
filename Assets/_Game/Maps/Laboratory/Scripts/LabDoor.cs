@@ -20,7 +20,7 @@ namespace Unleash.Laboratory
     ///   AnimSpeed (float) : Opening/Closing 클립 재생 속도 배율 (openDuration 으로 자동 계산)
     /// </summary>
     [RequireComponent(typeof(Animator))]
-    public class LabDoor : MonoBehaviour
+    public class LabDoor : MonoBehaviour, Unleash.Gameplay.ILabNavDoor
     {
         private static readonly int IsOpenHash = Animator.StringToHash("IsOpen");
         private static readonly int AnimSpeedHash = Animator.StringToHash("AnimSpeed");
@@ -55,6 +55,10 @@ namespace Unleash.Laboratory
 
         /// <summary>문 상태가 바뀔 때마다 호출된다 (확장용).</summary>
         public event Action<LabDoor, LabDoorState> StateChanged;
+
+        // ── 적 길찾기(LabNavGrid) 연동: 열림/열리는 중이면 통과 가능 경로로 본다 ──
+        public bool NavPassable { get { return State == LabDoorState.Open || State == LabDoorState.Opening; } }
+        public event Action<bool> NavStateChanged;
 
         private Animator animator;
         private float timer;
@@ -255,6 +259,11 @@ namespace Unleash.Laboratory
             if (StateChanged != null)
             {
                 StateChanged(this, next);
+            }
+
+            if (NavStateChanged != null)
+            {
+                NavStateChanged(NavPassable);
             }
         }
 
