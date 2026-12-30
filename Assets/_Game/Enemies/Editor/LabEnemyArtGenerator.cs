@@ -313,9 +313,10 @@ namespace Unleash.Enemies.EditorTools
 
         public const int TorsoW = 64, TorsoH = 52;
         public const int BellyW = 28, BellyH = 14;
-        public const int BigArmW = 24, BigArmH = 46;
-        public const int SmallArmW = 8, SmallArmH = 18;
-        public const int LegW = 10, LegH = 26;
+        public const int BigArmW = 30, BigArmH = 54;
+        public const int SmallArmW = 10, SmallArmH = 22;
+        public const int LegW = 14, LegH = 36;
+        public const int LegVariants = 3;
 
         private static readonly Color32 BossOutline = P.C(38, 20, 32);
 
@@ -345,6 +346,10 @@ namespace Unleash.Enemies.EditorTools
                 P small = new P(SmallArmW, SmallArmH);
                 DrawSmallArm(small, v);
                 Save(small, "Boss_SmallArm_" + v);
+            }
+
+            for (int v = 0; v < LegVariants; v++)
+            {
                 P leg = new P(LegW, LegH);
                 DrawLeg(leg, v);
                 Save(leg, "Boss_Leg_" + v);
@@ -360,6 +365,10 @@ namespace Unleash.Enemies.EditorTools
             mass.Ellipse(31, 38, 15, 9, Flesh);    // 위쪽 덩어리
             mass.Ellipse(32, 9, 15, 8, Flesh);     // 아래 배
             mass.Ellipse(6, 26, 4, 6, Flesh);
+            mass.Ellipse(57, 16, 6, 8, Flesh);     // 오른쪽 아래 종양
+            mass.Ellipse(8, 13, 6, 7, Flesh);      // 왼쪽 아래 덩어리
+            mass.Ellipse(46, 44, 8, 6, Flesh);     // 오른쪽 위 혹 (비대칭)
+            mass.Ellipse(24, 46, 6, 5, Flesh);
             mass.Shade(FleshHi, FleshLo, 1);
             mass.VerticalShade(46f, 2f, 0.6f);
 
@@ -403,6 +412,44 @@ namespace Unleash.Enemies.EditorTools
             rag.Set(52, 33, P.C(230, 130, 40));
             mass.Over(rag);
 
+            // 몸에 박힌 다른 연구원의 팔/다리 (융합의 흔적)
+            P parts = new P(TorsoW, TorsoH);
+            parts.Limb(54, 31, 57, 44, 2.2f, 1.7f, Pale);          // 오른쪽에서 위로 솟은 팔
+            parts.Ellipse(57, 46, 2.4f, 2.1f, Pale);
+            parts.Line(57, 47, 54, 51, Pale);
+            parts.Line(57, 48, 57, 51, Pale);
+            parts.Line(58, 47, 61, 50, Pale);
+            parts.Shade(PaleHi, PaleLo);
+            parts.Speckle(Blood, 0.1f, 14);
+            P cuff = new P(TorsoW, TorsoH);
+            cuff.Rect(53, 36, 59, 39, Coat);
+            cuff.Shade(CoatHi, CoatLo);
+            parts.Over(cuff);
+            mass.Over(parts);
+            P legIn = new P(TorsoW, TorsoH);
+            legIn.Limb(11, 16, 4, 9, 2.6f, 2.1f, Slacks);           // 왼쪽 아래로 튀어나온 바지 다리
+            legIn.Ellipse(3, 7.5f, 3f, 1.8f, Shoe);
+            legIn.Shade(SlacksHi, SlacksLo);
+            mass.Over(legIn);
+
+            // 노출된 갈비뼈 (오른쪽 옆구리가 찢어져 열림)
+            P ribs = new P(TorsoW, TorsoH);
+            ribs.Ellipse(50, 20, 6.5f, 7.5f, P.C(92, 30, 44));
+            mass.Over(ribs);
+            for (int i = 0; i < 4; i++)
+            {
+                float ry = 26 - i * 2.6f;
+                mass.Line(44 + i * 0.5f, ry - 1.2f, 55, ry + 1.2f, Bone);
+                mass.Line(44 + i * 0.5f, ry - 2.2f, 55, ry + 0.2f, BoneLo);
+            }
+
+            // 등 쪽 뼈 돌기
+            for (int i = 0; i < 5; i++)
+            {
+                float sx = 18 + i * 7f, sy = 44 + Mathf.Sin(i * 1.3f) * 2f;
+                mass.Line(sx, sy, sx + 0.5f, sy + 4f + (i % 2) * 2f, Bone);
+            }
+
             // 배 입 자리 (움푹)
             P recess = new P(TorsoW, TorsoH);
             recess.Ellipse(32, 13, 14, 7.5f, P.C(90, 40, 50));
@@ -419,6 +466,10 @@ namespace Unleash.Enemies.EditorTools
             DrawFace(mass, glow, 33, 37, 1.15f, 1);   // 안경 쓴 팀장 (가장 큰 얼굴)
             DrawFace(mass, glow, 45, 30, 0.95f, 2);
             DrawFace(mass, glow, 38, 26, 0.8f, 3);    // 눈 감은 얼굴
+            DrawFace(mass, glow, 26, 21, 0.75f, 0);   // 배 입 위에서 비명 지르는 얼굴
+            DrawFace(mass, glow, 47, 40, 0.8f, 2);    // 오른쪽 위 혹의 얼굴
+            DrawFace(mass, glow, 11, 24, 0.85f, 3);   // 왼쪽 가장자리, 눈 감은 얼굴
+            DrawFace(mass, glow, 55, 26, 0.7f, 0);    // 갈비 위쪽 작은 얼굴
 
             mass.Outline(BossOutline);
             outCanvas.Over(mass);
@@ -552,36 +603,55 @@ namespace Unleash.Enemies.EditorTools
 
         private static void DrawBigArm(P outCanvas)
         {
+            // 몸 전체보다 눈에 띄는 핵심 실루엣: 근육이 뭉친 위팔 → 뼈가 튀어나온 팔꿈치 → 거대한 주먹/갈고리 손
             P arm = new P(BigArmW, BigArmH);
-            arm.Ellipse(12, 40, 7.5f, 5f, Flesh);                 // 어깨
-            arm.Limb(12, 40, 11, 26, 6f, 4.5f, Flesh);            // 위팔
-            arm.Ellipse(11, 25, 5f, 4f, Flesh);                   // 팔꿈치
-            arm.Limb(11, 25, 12, 11, 4.5f, 6.5f, Flesh);          // 아래팔 (점점 굵어짐)
-            arm.Ellipse(12, 8, 8f, 4.6f, Flesh);                  // 손
+            arm.Ellipse(15, 48, 10f, 6f, Flesh);                  // 어깨
+            arm.Limb(15, 48, 14, 32, 8f, 6f, Flesh);              // 위팔
+            arm.Ellipse(14, 31, 6.5f, 5f, Flesh);                 // 팔꿈치
+            arm.Limb(14, 31, 15, 14, 6f, 8.5f, Flesh);            // 아래팔 (점점 굵어짐)
+            arm.Ellipse(15, 11, 11f, 6.5f, Flesh);                // 주먹
             arm.Shade(FleshHi, FleshLo, 1);
-            arm.VerticalShade(45f, 0f, 0.72f);
-            arm.Line(8, 34, 9, 28, FleshLo);
-            arm.Line(15, 20, 14, 14, FleshLo);
-            arm.Speckle(Blood, 0.015f, 31, 0, 24);
+            arm.VerticalShade(53f, 0f, 0.7f);
+            arm.Line(9, 42, 10, 34, FleshLo);
+            arm.Line(19, 26, 18, 18, FleshLo);
+            arm.Line(11, 24, 12, 16, FleshLo);
+            arm.Speckle(Blood, 0.015f, 31, 0, 30);
 
             P sleeve = new P(BigArmW, BigArmH);
-            sleeve.Poly(Coat, new Vector2(4, 45), new Vector2(20, 45), new Vector2(19, 36), new Vector2(16, 33), new Vector2(13, 36), new Vector2(9, 32), new Vector2(5, 36));
+            sleeve.Poly(Coat, new Vector2(3, 53), new Vector2(26, 53), new Vector2(25, 43), new Vector2(21, 39), new Vector2(17, 43), new Vector2(12, 38), new Vector2(6, 43));
             sleeve.Shade(CoatHi, CoatLo);
             sleeve.Speckle(Blood, 0.06f, 32);
             arm.Over(sleeve);
 
-            arm.Line(13, 24, 14, 18, Acid); // 혈관
+            arm.Line(16, 30, 17, 22, Acid); // 혈관
+            arm.Line(13, 40, 12, 35, Acid);
 
-            // 뼈 갈고리 3개 + 엄지
+            // 팔꿈치 뼈 가시 + 팔뚝에 파묻힌 작은 손 (융합된 연구원의 손)
+            P spurs = new P(BigArmW, BigArmH);
+            spurs.Limb(9, 31, 3, 36, 2f, 0.4f, Bone);
+            spurs.Limb(11, 28, 5, 30, 1.6f, 0.4f, Bone);
+            spurs.Shade(P.C(250, 246, 232), BoneLo);
+            arm.Over(spurs);
+            P hand = new P(BigArmW, BigArmH);
+            hand.Ellipse(21, 20, 2.4f, 2f, Pale);
+            hand.Line(22, 21, 25, 24, Pale);
+            hand.Line(21, 22, 22, 26, Pale);
+            hand.Line(20, 22, 18, 25, Pale);
+            hand.Shade(PaleHi, PaleLo);
+            arm.Over(hand);
+
+            // 뼈 갈고리 4개 + 엄지 (손이 훨씬 크다)
             P claws = new P(BigArmW, BigArmH);
-            claws.Limb(6, 6, 2, 0, 1.6f, 0.5f, Bone);
-            claws.Limb(12, 5, 12, 0, 1.7f, 0.5f, Bone);
-            claws.Limb(18, 6, 22, 0, 1.6f, 0.5f, Bone);
-            claws.Limb(19, 10, 23, 8, 1.3f, 0.5f, Bone);
+            claws.Limb(6, 8, 1, 0, 2f, 0.5f, Bone);
+            claws.Limb(11, 6, 9, 0, 2.1f, 0.5f, Bone);
+            claws.Limb(17, 6, 18, 0, 2.1f, 0.5f, Bone);
+            claws.Limb(23, 8, 28, 0, 2f, 0.5f, Bone);
+            claws.Limb(25, 13, 29, 10, 1.6f, 0.5f, Bone);
             claws.Shade(P.C(250, 246, 232), BoneLo);
-            claws.Set(2, 0, Blood);
-            claws.Set(12, 0, Blood);
-            claws.Set(22, 0, Blood);
+            claws.Set(1, 0, Blood);
+            claws.Set(9, 0, Blood);
+            claws.Set(18, 0, Blood);
+            claws.Set(28, 0, Blood);
             arm.Over(claws);
 
             arm.Outline(BossOutline);
@@ -592,14 +662,15 @@ namespace Unleash.Enemies.EditorTools
         {
             Color32 b = variant == 0 ? Pale : Flesh, hi = variant == 0 ? PaleHi : FleshHi, lo = variant == 0 ? PaleLo : FleshLo;
             P a = new P(SmallArmW, SmallArmH);
-            a.Limb(4, 16, 4, 4, 1.5f, 1.2f, b);
-            a.Ellipse(4, 3, 2f, 1.6f, b);
+            a.Limb(5, 20, 5, 6, 1.9f, 1.4f, b);
+            a.Ellipse(5, 4.5f, 2.6f, 2.2f, b);
             a.Shade(hi, lo);
-            a.Set(2, 1, lo);
-            a.Set(4, 0, lo);
-            a.Set(6, 1, lo);
+            // 손가락 / 발가락 갈고리 (페이즈 2에서는 다리 끝처럼 읽힌다)
+            a.Line(2, 3, 1, 0, Bone);
+            a.Line(5, 2.5f, 5, 0, Bone);
+            a.Line(8, 3, 9, 0, Bone);
             P cuff = new P(SmallArmW, SmallArmH);
-            cuff.Rect(2, 14, 5, 17, Coat);
+            cuff.Rect(3, 17, 7, 21, Coat);
             cuff.Shade(CoatHi, CoatLo);
             if (variant == 1)
             {
@@ -613,27 +684,44 @@ namespace Unleash.Enemies.EditorTools
 
         private static void DrawLeg(P outCanvas, int variant)
         {
+            // 변이: 0 = 바지+구두, 1 = 맨살+뼈 돌기, 2 = 가운으로 감긴 다리. 허벅지 → 꺾인 무릎 → 정강이 → 발
             bool trousers = variant == 0;
             Color32 baseC = trousers ? Slacks : Flesh, hi = trousers ? SlacksHi : FleshHi, lo = trousers ? SlacksLo : FleshLo;
             P l = new P(LegW, LegH);
-            l.Limb(5, 25, 6, 13, 2.3f, 1.8f, baseC);
-            l.Ellipse(6, 13, 1.9f, 1.7f, baseC);
-            l.Limb(6, 13, 4, 3, 1.7f, 1.3f, baseC);
+            l.Limb(7, 35, 10, 21, 3.4f, 2.6f, baseC);   // 허벅지
+            l.Ellipse(10, 20, 3.0f, 2.7f, baseC);       // 무릎
+            l.Limb(10, 20, 5, 6, 2.4f, 1.7f, baseC);    // 정강이
             l.Shade(hi, lo);
             if (trousers)
             {
-                l.Ellipse(3.5f, 1.8f, 2.6f, 1.4f, Shoe);
+                l.Ellipse(4, 2.6f, 3.6f, 2f, Shoe);
                 l.Speckle(Blood, 0.05f, 50);
             }
             else
             {
                 P foot = new P(LegW, LegH);
-                foot.Ellipse(3.5f, 2f, 2.4f, 1.5f, Flesh);
+                foot.Ellipse(4, 2.6f, 3.2f, 2f, Flesh);
                 foot.Shade(FleshHi, FleshLo);
                 foot.Set(1, 0, FleshLo);
                 foot.Set(4, 0, FleshLo);
+                foot.Set(6, 0, FleshLo);
                 l.Over(foot);
                 l.Speckle(Blood, 0.06f, 51);
+                if (variant == 1)
+                {
+                    P spur = new P(LegW, LegH);
+                    spur.Limb(11, 21, 13, 27, 1.6f, 0.4f, Bone);
+                    spur.Shade(P.C(250, 246, 232), BoneLo);
+                    l.Over(spur);
+                }
+                else
+                {
+                    P wrap = new P(LegW, LegH);
+                    wrap.Poly(Coat, new Vector2(4, 34), new Vector2(11, 35), new Vector2(13, 24), new Vector2(8, 20), new Vector2(5, 27));
+                    wrap.Shade(CoatHi, CoatLo);
+                    wrap.Speckle(Blood, 0.08f, 52);
+                    l.Over(wrap);
+                }
             }
 
             l.Outline(BossOutline);

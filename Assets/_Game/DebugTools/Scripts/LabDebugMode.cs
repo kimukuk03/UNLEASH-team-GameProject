@@ -967,6 +967,13 @@ namespace Unleash.DebugTools
         {
             LabDebugFlags.GodMode = GUILayout.Toggle(LabDebugFlags.GodMode, " God Mode (F3)");
             LabDebugFlags.InfiniteBattery = GUILayout.Toggle(LabDebugFlags.InfiniteBattery, " Infinite Battery (F4)");
+            LabDebugFlags.InfiniteAmmo = GUILayout.Toggle(LabDebugFlags.InfiniteAmmo, " Infinite Ammo");
+            if (GUILayout.Button("Give All Weapons + Full Ammo") && LabWeaponSystem.Exists)
+            {
+                LabWeaponSystem.Instance.GiveAll();
+                Toast("ALL WEAPONS");
+            }
+
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Heal Full (F5)"))
             {

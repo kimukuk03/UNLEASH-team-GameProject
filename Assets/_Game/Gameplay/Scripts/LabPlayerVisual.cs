@@ -93,6 +93,18 @@ namespace Unleash.Gameplay
 
             cam = Camera.main;
             AddRimLight();
+            LabWeaponSystem.Fired -= OnWeaponFired;
+            LabWeaponSystem.Fired += OnWeaponFired;
+        }
+
+        private void OnWeaponFired(LabWeaponData data)
+        {
+            recoil = Mathf.Max(recoil, data != null ? data.recoil : 1f);
+        }
+
+        private void OnDestroy()
+        {
+            LabWeaponSystem.Fired -= OnWeaponFired;
         }
 
         private const float GunScale = 0.85f;
@@ -226,8 +238,9 @@ namespace Unleash.Gameplay
             bool behind = anim.Facing == LabFacing.Up || (aim.sqrMagnitude > 0.0001f && aim.normalized.y > 0.55f);
             weaponRenderer.sortingOrder = behind ? -1 : 1;
 
-            if (!dead && gun != null && gun.enabled && Input.GetMouseButtonDown(0))
+            if (!dead && gun != null && gun.enabled && !LabWeaponSystem.Exists && Input.GetMouseButtonDown(0))
             {
+                // 무기 시스템이 없을 때만 (원본 GunController 사용 시) 여기서 반동/흔들림
                 recoil = 1f;
                 LabCameraRig.Shake(0.05f, 0.06f);
             }

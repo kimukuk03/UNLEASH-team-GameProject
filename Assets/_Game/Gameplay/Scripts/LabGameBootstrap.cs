@@ -22,6 +22,9 @@ namespace Unleash.Gameplay
         [Tooltip("총 스프라이트 피벗(손잡이)에서 총구 끝까지 거리 (유닛)")]
         [SerializeField] private float muzzleTipX = 0.5f;
 
+        [Header("무기 (비우면 원래 GunController 그대로)")]
+        [SerializeField] private LabWeaponData[] weapons;
+
         private void Awake()
         {
             PlayerMover mover = FindObjectOfType<PlayerMover>();
@@ -39,10 +42,23 @@ namespace Unleash.Gameplay
                 }
 
                 LabPlayerVisual.Attach(mover.gameObject, playerSkin, gunSprite, muzzleTipX);
+                LabWeaponSystem.Attach(mover.gameObject, weapons);
             }
             else
             {
                 Debug.LogWarning("[LabGameBootstrap] PlayerMover 를 찾지 못했습니다.");
+            }
+
+            // 기존 플레이어 머리 위 월드 HP/배터리 바는 화면 HUD(LabHud)가 대신하므로 렌더만 끈다 (오브젝트/Image 는 그대로 → 값 갱신 코드는 계속 동작)
+            if (mover != null)
+            {
+                foreach (Canvas c in mover.GetComponentsInChildren<Canvas>(true))
+                {
+                    if (c.renderMode == RenderMode.WorldSpace)
+                    {
+                        c.enabled = false;
+                    }
+                }
             }
 
             Camera cam = Camera.main;

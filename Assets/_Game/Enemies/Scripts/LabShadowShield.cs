@@ -73,6 +73,18 @@ namespace Unleash.Enemies
 
         public float Max { get { return max; } }
 
+        /// <summary>무기가 직접 보호막을 깎는다 (UV 방출기). 재생 대기 시간도 새로 시작된다. 보스처럼 외부 구동 중이면 무시.</summary>
+        public void Damage(float amount)
+        {
+            if (!enabled || driven || amount <= 0f)
+            {
+                return;
+            }
+
+            value = Mathf.Max(0f, value - amount);
+            lastLit = Time.time;
+        }
+
         // ── 외부 구동 (보스): 손전등으로 깎이지 않고, 주인이 매 프레임 값을 정한다 ──
         private bool driven;
         private bool drivenLit;

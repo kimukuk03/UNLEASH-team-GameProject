@@ -2636,6 +2636,9 @@ namespace Unleash.Laboratory.EditorTools
             {
                 Debug.LogWarning("[LaboratoryMapBuilder] 무기/플레이어 외형 연결 실패 (UNLEASH/Characters/Build Weapon FX 먼저 실행).");
             }
+
+            // 무기/탄약 픽업 배치 (맵 재빌드 시 사라지므로 다시 놓는다)
+            LabWeaponPlacer.Place();
         }
 
         private static void FillSfx(LabSfx sfx)

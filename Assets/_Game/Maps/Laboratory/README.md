@@ -179,3 +179,14 @@ Z0 로비 → Z1 비상등 복도 → Z2 첫 습격 → Z3 도주 → Z4 조명�
 - 총알/총구 화염: `Characters/Prefabs/LabBullet`, `LabMuzzleFlash` (원본 프리팹의 Variant). 맵 빌더가 씬의 플레이어 인스턴스 `GunController` 에 오버라이드로 지정한다.
 - 카메라 직교 크기 6 → 5.5, 보스방 줌 8.5 → 7.5.
 - Debug Mode: F1 (에디터/개발 빌드 전용). 사용법은 프로젝트 루트 `UNLEASH_Design_Document.md` 10절.
+
+## 무기 / 4족 허스크 / 보스 리페인트 / HUD (추가)
+
+- **무기 4종**(Pistol/Shotgun/SMG/UV Emitter): `LabWeaponSystem`(런타임, Player 에 부착) + `LabWeaponData` 에셋(`Characters/Weapons`). 원본 `GunController` 는 비활성화만 하고 수정하지 않는다.
+  - 픽업 `WeaponPickups` 루트(13개): 휴게실 R2 Shotgun / 보관실 C2 UV Emitter / 보안실 C7 SMG + 곳곳의 탄약 상자. `UNLEASH ▸ Laboratory ▸ Place Weapon Pickups` (idempotent, 맵 빌더 끝에서도 호출).
+  - 에셋 생성: `UNLEASH ▸ Characters ▸ Build Weapons (+ Apply To Open Scene)`.
+- **근접 적**: 4족 스킨 `Characters/HuskQuad.asset` (`UNLEASH ▸ Characters ▸ Build Quadruped Husk Skin`, `Build Enemy Assets` 가 같이 실행). 프리팹 경로/이름(`Sprite/M2Visual`)은 유지.
+- **보스**: 파츠 아트/리그만 교체(얼굴 8, 거대 팔 30x54, 다리 7). `LabBoss` 코드 무수정.
+- **HUD**: `LabHud` 재작성(Overlay). 월드 스페이스 HP/배터리 바는 부트스트랩이 숨긴다.
+- 맵 재빌드(`Build Laboratory Map`)는 씬을 덮어쓰지만 위 항목은 빌더 끝에서 다시 적용/배치된다.
+- 보호 파일(Monster/PlayerMover/GunController/Bullet/Player.prefab/Combat_Test) 무수정. 상세는 `UNLEASH_Design_Document.md` 13절.

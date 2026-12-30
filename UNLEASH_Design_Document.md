@@ -338,10 +338,10 @@
 **에셋**
 - 캐릭터는 타일셋 팩의 cast 시트를 재채색한 것이다. 전용 아트가 생기면 같은 클립 이름(idle/walk/attack/…)으로 스킨만 바꾸면 된다.
 - 보스는 파츠 리그 + 코드 애니메이션. 전용 프레임 애니메이션(특히 2페이즈 걸음, 사망)이 있으면 품질이 크게 오른다. → **추가 에셋 필요(선택)**
-- 근접 적 공격 모션은 원본 시트의 주먹 연타를 쓴다. 할퀴기 전용 모션이 있으면 더 좋다.
+- 근접 적은 4족 스킨(13-1)으로 교체됨. 프레임 수가 적어(걷기 4프레임) 수작업 아트가 있으면 더 좋다.
 
 **UI**
-- HP/배터리 바는 기존 월드 스페이스 UI 그대로. 픽셀 톤의 HUD(좌상단 고정)로 정리 필요.
+- HUD 는 13-4 절의 새 픽셀 HUD 로 정리됨. 남은 일: 상호작용 프롬프트 연결, 해상도별 실기 확인.
 - 한글 TMP 폰트 추가 후 안내문 한글화.
 
 **보스**
@@ -355,3 +355,46 @@
 - 진동/흔들림: 사격 시(약하게 적용됨), 피격 시(적용됨), 큰 문 개폐 시(미적용).
 - Debug Mode 확장: 대시 쿨다운 리셋(현재 `PlayerMover` 가 private 이라 미지원), 조우 개별 리셋, 슬로모션.
 - 실제 사람 손으로 한 밸런스 테스트가 필요하다 (현재는 자동화 스크립트로 기능 검증만).
+
+---
+
+## 13. 외형·무기·UI 개편 (4족 허스크 / 보스 리페인트 / 무기 4종 / 새 HUD)
+
+### 13-1. 근접 적 — 4족보행 감염체 (허스크)
+- 새 스킨 `Characters/HuskQuad.asset` (+`_Glow`) — `LabQuadrupedArtBuilder`(UNLEASH ▸ Characters ▸ Build Quadruped Husk Skin)가 코드로 그린 32x32 프레임, 16 PPU. 클립 idle/walk/ready/attack/hurt/death × 4방향(left=right 뒤집기).
+- 실루엣: 낮고 긴 몸, 어깨 혹, 긴 앞팔 + 뼈 갈고리, 꺾인 뒷다리, 노출된 척추 돌기, 찢어진 환자복/가운 넝마, 어둠에서 보이는 초록 발광 눈·입·척추(Glow 레이어).
+- `LabEnemyPrefabBuilder.ApplyHuskVisual`: 4족 스킨이 있으면 우선 적용(`QuadScale`=1, 발 아래 오프셋 `QuadFootDrop`=0.45). 몸이 길어져 `Hitbox` 반경 0.62, `WallBlocker` 반경 0.36 으로 조정. AI(`LabMobCombat`, 공격 사거리/예비동작)는 그대로.
+- 시체: 기존 `death` 클립 재생 + `LabCorpse`(옆으로 쓰러져 피웅덩이).
+- 기존 2족 스킨(`Husk.asset`)은 남겨 두었다. 4족 스킨을 지우면 자동으로 되돌아간다.
+
+### 13-2. 보스 외형 개선 (M-0)
+- 구조·공격·페이즈·`LabBoss` 코드는 그대로, 파츠 아트와 리그 배치만 교체 (`LabEnemyArtGenerator`, `LabEnemyPrefabBuilder.BuildBoss`).
+- 몸통: 파묻힌 얼굴 4 → 8개(안경/비명/눈 감은 얼굴), 몸에서 솟은 다른 연구원의 팔, 튀어나온 바지 다리+구두, 찢어져 노출된 갈비뼈, 등 뼈 돌기, 종양 혹 추가 → 더 비대칭.
+- 거대 팔: 24x46 → 30x54. 근육 뭉친 위팔, 팔꿈치 뼈 가시, 팔뚝에 파묻힌 작은 손, 갈고리 4개+엄지 (보스의 핵심 실루엣).
+- 다리: 6 → 7개(왼쪽 4·오른쪽 3), 허벅지→꺾인 무릎→정강이→발 구조, 3종 변이(바지+구두 / 맨살+뼈 돌기 / 가운 감김), 길이 다르게.
+- 작은 팔: 손가락/발가락 갈고리 추가(1페이즈 방어 보조, 2페이즈 보조 다리처럼 읽힘).
+- `LabBoss` 의 `legs`/`smallArms` 배열은 개수에 의존하지 않아 코드 수정 없음.
+
+### 13-3. 무기 시스템 (4종)
+- 데이터: `Characters/Weapons/{pistol,shotgun,smg,uv}.asset` (`LabWeaponData`). 런타임: `LabWeaponSystem`(Player 에 `LabGameBootstrap` 이 부착, 원본 `GunController` 는 비활성 — Player.prefab 무수정).
+- 조작: 좌클릭 발사(SMG 는 누르고 있기), R 재장전, Q / 마우스 휠 / 1~4 전환 (Debug Mode ON 일 때 숫자키는 텔레포트가 우선).
+| 무기 | 역할 | 피해 | 탄창/예비 | 특징 |
+|---|---|---|---|---|
+| M9 Pistol | 기본/무한 | 7 | 12 / ∞ | 안정적, 재장전 1.0s |
+| Shotgun | 근접 제압 | 4.6×7발 | 6 / 36 | 부채꼴 30°, 사거리 짧음, 반동 큼 |
+| VX-9 SMG | 연사 | 3.6 | 30 / 180 | 연사 0.085s, 탄퍼짐(bloom) 누적 |
+| UV Emitter | 그림자 보호막 파괴 | 2.5 (보호막 42) | 20 / 100 | 보호막이 있는 적에게 특효, 탄 반사 없음 |
+- 총알: `LabBullet_{Shotgun,Smg,Uv}` Variant(+`LabWeaponBullet`: shieldDamage/hitColor). 무기별 예광탄·총구 화염·사운드·탄피·카메라 흔들림·반동.
+- 픽업(`LabWeaponPickup`, 자동 습득, 라벨/빛/원 연출): 무기 3종 + 탄약 상자 10개. 배치(`UNLEASH ▸ Laboratory ▸ Place Weapon Pickups`, 맵 빌더 끝에서 자동 호출): 휴게실 R2 = Shotgun, 보관실 C2 = UV Emitter, 보안실 C7 = SMG, 방어전 Z9 양쪽·전실 Z10·보스방 양쪽에 탄약.
+- Debug Mode(Player 탭): Infinite Ammo 토글, Give All Weapons + Full Ammo 버튼.
+
+### 13-4. HUD (`LabHud` 전면 재작성)
+- Screen Space Overlay 1920×1080 기준 픽셀풍 카드형 UI. 기존 플레이어 머리 위 월드 스페이스 HP/배터리 바는 숨김(`LabGameBootstrap`).
+- 좌하단: HP(분할 바, 지연 칩, 저체력 깜빡임) + 손전등 배터리 5칸(ON/OFF/WAIT). 우하단: 무기 카드(이름/탄창·예비/역할/재장전 바/슬롯 스트립). 상단 중앙: 보스 바(이름, PHASE I/II, 50% 눈금, 보호막, 상태). 그 외: 토스트, 힌트, 사망 화면(체크포인트 라벨+진행 바), 배너, 피격 비네트, 크로스헤어(탄퍼짐 눈금, 재장전 링).
+- Debug UI(F1 배지/패널)는 별도 IMGUI 로 그대로이며 게임 HUD 와 겹치지 않는 위치. 정적 API(`Toast/Banner/ShowBoss/SetBoss/ShowDeath/DamagePulse`)는 기존 호출부와 호환.
+- 미연결: `LabHud.SetPrompt/ClearPrompt`(상호작용 E 프롬프트)는 구현만 되어 있고 `LabInteractable` 은 아직 기존 월드 힌트를 쓴다.
+
+### 13-5. 이번 변경으로 새로 생기거나 수정된 스크립트
+- 신규: `LabWeaponData/LabWeaponSystem/LabWeaponBullet/LabWeaponPickup`(Gameplay/Scripts), `LabWeaponBuilder`, `LabQuadrupedArtBuilder`, `LabArtPreview`(Enemies/Editor), `LabWeaponPlacer`(Maps/Laboratory/Editor).
+- 수정: `LabHud, LabGameBootstrap, LabPlayerVisual, LabPlayerVitals, LabDebugFlags, LabDebugMode, LabShadowShield, LabMobCombat, LabSpitter, LabWeaponFxBuilder, LabEnemyPrefabBuilder, LabEnemyArtGenerator, LaboratoryMapBuilder`.
+- **보호 대상(Monster.cs, PlayerMover.cs, GunController.cs, Bullet.cs, Player.prefab, Combat_Test.unity)은 수정하지 않았다.**

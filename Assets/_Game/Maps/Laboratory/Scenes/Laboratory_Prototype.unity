@@ -122,6 +122,356 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &88632682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 88632683}
+  - component: {fileID: 88632684}
+  m_Layer: 0
+  m_Name: Ammo_Z9Defense_W
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &88632683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88632682}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 70.5, y: 122, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &88632684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 88632682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
+--- !u!1 &104108661
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 104108662}
+  - component: {fileID: 104108663}
+  m_Layer: 0
+  m_Name: Ammo_Z10Ante_A
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &104108662
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104108661}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 70, y: 148.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &104108663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104108661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1.5
+  label: AMMO
+--- !u!1 &307194489
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 307194490}
+  - component: {fileID: 307194491}
+  m_Layer: 0
+  m_Name: Ammo_Z9Defense_E
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &307194490
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307194489}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 77.5, y: 122, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &307194491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307194489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
+--- !u!1 &307683967
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 307683968}
+  - component: {fileID: 307683969}
+  m_Layer: 0
+  m_Name: Ammo_C5BreakRoom
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &307683968
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307683967}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 49.5, y: 118.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &307683969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 307683967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
+--- !u!1 &385313766
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 385313767}
+  - component: {fileID: 385313768}
+  m_Layer: 0
+  m_Name: Weapon_SMG_C7Security
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &385313767
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385313766}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 72, y: 113.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &385313768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385313766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 0
+  weapon: {fileID: 11400000, guid: fd5e459344fa30f4593f05166baf1e3d, type: 2}
+  icon: {fileID: 0}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: 
+--- !u!1 &406673505
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 406673506}
+  m_Layer: 0
+  m_Name: WeaponPickups
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &406673506
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406673505}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1378016000}
+  - {fileID: 865543774}
+  - {fileID: 385313767}
+  - {fileID: 1036410830}
+  - {fileID: 2074300143}
+  - {fileID: 307683968}
+  - {fileID: 810776891}
+  - {fileID: 88632683}
+  - {fileID: 307194490}
+  - {fileID: 104108662}
+  - {fileID: 1949835972}
+  - {fileID: 1686011360}
+  - {fileID: 454164446}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &454164445
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 454164446}
+  - component: {fileID: 454164447}
+  m_Layer: 0
+  m_Name: Ammo_BossRoom_E
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &454164446
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454164445}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 85.5, y: 157, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &454164447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 454164445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
 --- !u!1001 &496079584
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -205,6 +555,159 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5719432112847027977, guid: 1be69eed2fdc1d042a66ffc185ed75f7, type: 3}
   m_PrefabInstance: {fileID: 6640608929049277390}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &810776890
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810776891}
+  - component: {fileID: 810776892}
+  m_Layer: 0
+  m_Name: Ammo_C7Security_A
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &810776891
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810776890}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 77, y: 113.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &810776892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810776890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
+--- !u!1 &865543773
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 865543774}
+  - component: {fileID: 865543775}
+  m_Layer: 0
+  m_Name: Weapon_UV_C2Storage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &865543774
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 865543773}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 42.5, y: 78.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &865543775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 865543773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 0
+  weapon: {fileID: 11400000, guid: adb5ae8f89eb91d4f8522e22f764febf, type: 2}
+  icon: {fileID: 0}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: 
+--- !u!1 &1036410829
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1036410830}
+  - component: {fileID: 1036410831}
+  m_Layer: 0
+  m_Name: Ammo_R2Lounge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1036410830
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036410829}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 62, y: 60, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1036410831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036410829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
 --- !u!1001 &1100329306
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -497,6 +1000,42 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 64c526f6b614c62418d6d9c5c41defe2, type: 3}
     volume: 1
+  - id: gun_pistol
+    clips:
+    - {fileID: 8300000, guid: a79f3fc70e9fc454691468994a019689, type: 3}
+    volume: 0.85
+  - id: gun_shotgun
+    clips:
+    - {fileID: 8300000, guid: 8c276b5eb0907ac4eaffdfd185d03744, type: 3}
+    volume: 1
+  - id: gun_smg
+    clips:
+    - {fileID: 8300000, guid: 7990677064ce29f42a12e9b00e36de37, type: 3}
+    volume: 0.6
+  - id: gun_uv
+    clips:
+    - {fileID: 8300000, guid: 684727b6ec3b7294096f6c864dc7d47b, type: 3}
+    volume: 0.7
+  - id: uv_hit
+    clips:
+    - {fileID: 8300000, guid: d554d9a154f46d64d855b09542091809, type: 3}
+    volume: 0.6
+  - id: gun_reload
+    clips:
+    - {fileID: 8300000, guid: 14542ad253fe9264d87e1bfe9576edc0, type: 3}
+    volume: 0.7
+  - id: gun_swap
+    clips:
+    - {fileID: 8300000, guid: 930e2ee2dbff72c47a993474688279aa, type: 3}
+    volume: 0.6
+  - id: gun_dry
+    clips:
+    - {fileID: 8300000, guid: 48cd4db8c49ad6844a752c06a82336d3, type: 3}
+    volume: 0.6
+  - id: weapon_pickup
+    clips:
+    - {fileID: 8300000, guid: d6f5531cba8038c46a65a712a468a6cb, type: 3}
+    volume: 0.8
   voices: 14
   hearingRange: 20
 --- !u!114 &1171039938
@@ -515,6 +1054,11 @@ MonoBehaviour:
   playerSkin: {fileID: 11400000, guid: 229079d499aeb884284bc6841da9546b, type: 2}
   gunSprite: {fileID: 21300000, guid: 30eebc79d47d67e4d877be60ce01d68d, type: 3}
   muzzleTipX: 0.5
+  weapons:
+  - {fileID: 11400000, guid: c9a5d95697e1a0a449e7f4bbed633deb, type: 2}
+  - {fileID: 11400000, guid: f815616e460ab5f4e9761b594e5299f1, type: 2}
+  - {fileID: 11400000, guid: fd5e459344fa30f4593f05166baf1e3d, type: 2}
+  - {fileID: 11400000, guid: adb5ae8f89eb91d4f8522e22f764febf, type: 2}
 --- !u!4 &1171039939
 Transform:
   m_ObjectHideFlags: 0
@@ -690,6 +1234,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8547694608257442446, guid: 97b75f64b7d1ab9428f66bd4f24faef2, type: 3}
   m_PrefabInstance: {fileID: 1198071785}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1378015999
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1378016000}
+  - component: {fileID: 1378016001}
+  m_Layer: 0
+  m_Name: Weapon_Shotgun_R2Lounge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1378016000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378015999}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 59, y: 58.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1378016001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378015999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 0
+  weapon: {fileID: 11400000, guid: f815616e460ab5f4e9761b594e5299f1, type: 2}
+  icon: {fileID: 0}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: 
 --- !u!1 &1493712104
 GameObject:
   m_ObjectHideFlags: 0
@@ -1002,6 +1597,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1686011359
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1686011360}
+  - component: {fileID: 1686011361}
+  m_Layer: 0
+  m_Name: Ammo_BossRoom_W
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1686011360
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1686011359}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 63.5, y: 157, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1686011361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1686011359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
 --- !u!1 &1759286784
 GameObject:
   m_ObjectHideFlags: 0
@@ -1117,6 +1763,108 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8521618037849155726, guid: e4821a83f41fb9c4e8cdb62e22ef5cd7, type: 3}
   m_PrefabInstance: {fileID: 1886384879}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1949835971
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1949835972}
+  - component: {fileID: 1949835973}
+  m_Layer: 0
+  m_Name: Ammo_Z10Ante_B
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1949835972
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1949835971}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 78.5, y: 148, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1949835973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1949835971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1.5
+  label: AMMO
+--- !u!1 &2074300142
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2074300143}
+  - component: {fileID: 2074300144}
+  m_Layer: 0
+  m_Name: Ammo_C2Storage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2074300143
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2074300142}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 44.5, y: 79, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 406673506}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2074300144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2074300142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf4a17575bfce340bb0fda2d88b44e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kind: 1
+  weapon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 9afa9e95da9204c4891b434f5e6acc28, type: 3}
+  accent: {r: 1, g: 0.85, b: 0.4, a: 1}
+  radius: 1
+  ammoFraction: 1
+  label: AMMO
 --- !u!1001 &6640608929049277390
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5626,3 +6374,4 @@ SceneRoots:
   - {fileID: 1198071785}
   - {fileID: 1493712109}
   - {fileID: 1171039939}
+  - {fileID: 406673506}

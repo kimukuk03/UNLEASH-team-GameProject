@@ -297,7 +297,13 @@ namespace Unleash.Gameplay
                 mover.input = Vector2.zero;
             }
 
-            if (gun != null)
+            // 무기 시스템이 있으면 원본 GunController 는 계속 꺼 두고 무기 시스템만 켜고 끈다
+            LabWeaponSystem weapons = GetComponent<LabWeaponSystem>();
+            if (weapons != null)
+            {
+                weapons.enabled = on;
+            }
+            else if (gun != null)
             {
                 gun.enabled = on;
             }

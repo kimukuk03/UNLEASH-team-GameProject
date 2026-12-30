@@ -16,6 +16,9 @@ namespace Unleash.Gameplay
         /// <summary>손전등 배터리가 줄지 않는다.</summary>
         public static bool InfiniteBattery;
 
+        /// <summary>탄약이 줄지 않는다 (재장전도 필요 없음).</summary>
+        public static bool InfiniteAmmo;
+
         /// <summary>플레이어 이동 속도 배율 (PlayerMover.speed 원본은 그대로, 매 프레임 계산에만 곱한다).</summary>
         public static float SpeedMultiplier = 1f;
 
@@ -27,13 +30,14 @@ namespace Unleash.Gameplay
 
         public static bool AnyActive
         {
-            get { return GodMode || InfiniteBattery || FreezeAI || NoAggro || !Mathf.Approximately(SpeedMultiplier, 1f); }
+            get { return GodMode || InfiniteBattery || InfiniteAmmo || FreezeAI || NoAggro || !Mathf.Approximately(SpeedMultiplier, 1f); }
         }
 
         public static void Reset()
         {
             GodMode = false;
             InfiniteBattery = false;
+            InfiniteAmmo = false;
             SpeedMultiplier = 1f;
             FreezeAI = false;
             NoAggro = false;

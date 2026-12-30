@@ -62,6 +62,7 @@ namespace Unleash.Enemies.EditorTools
             BuildBullet();
             BuildMuzzle();
             AssetDatabase.SaveAssets();
+            LabWeaponBuilder.Build(); // 샷건/SMG/UV 무기 (LabBullet / LabMuzzleFlash 의 Variant)
         }
 
         // ═══════════════ 그림 ═══════════════
@@ -337,6 +338,11 @@ namespace Unleash.Enemies.EditorTools
                 so.FindProperty("gunSprite").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(PistolPath);
                 so.FindProperty("muzzleTipX").floatValue = MuzzleTipX;
                 so.ApplyModifiedPropertiesWithoutUndo();
+                changed = true;
+            }
+
+            if (LabWeaponBuilder.ApplyToScene())
+            {
                 changed = true;
             }
 

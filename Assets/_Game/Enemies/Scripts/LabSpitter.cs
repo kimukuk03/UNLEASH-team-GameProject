@@ -484,6 +484,17 @@ namespace Unleash.Enemies
 
             if (shield != null && shield.IsUp)
             {
+                float uv = LabWeaponBullet.ShieldDamageOf(bullet);
+                if (uv > 0f)
+                {
+                    shield.Damage(uv);
+                    LabFx.Spark(point, LabWeaponBullet.HitColorOf(bullet, Color.white), 1f);
+                    LabFx.Burst(point, new Color(0.55f, 0.3f, 1f, 0.9f), 3, 3f, 0.14f, 0.3f);
+                    LabSfx.Play("uv_hit", point, 0.1f, 0.8f);
+                    LabDamageLog.Record("Spitter", "UV Bolt", uv, "SHIELD-BREAK");
+                    return;
+                }
+
                 LabFx.Spark(point, new Color(0.75f, 0.55f, 1f), 0.8f);
                 LabSfx.Play("deflect", point, 0.15f, 0.6f);
                 LabDamageLog.Record("Spitter", "Bullet", bullet.GetDamage(), "SHIELD");

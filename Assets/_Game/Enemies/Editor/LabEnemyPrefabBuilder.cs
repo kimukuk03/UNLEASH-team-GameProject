@@ -32,6 +32,10 @@ namespace Unleash.Enemies.EditorTools
         public const float HuskScale = 1.15f;
         public const float SpitterScale = 1.15f;
 
+        /// <summary>4족 허스크: 32px 프레임 안의 몸길이 약 28px → 1.0 배율에서 약 1.7 유닛 (플레이어 키 1.4 유닛, 복도 폭 5칸 대비 위협적이되 문(2칸)을 가리지 않음).</summary>
+        public const float QuadScale = 1f;
+        public const float QuadFootDrop = 0.45f;
+
         /// <summary>보스 몸에 붙은 수치(중심 높이, 접촉 반경, 그림자)의 배율. 이전 7 유닛 몸통 → 4 유닛.</summary>
         public const float BossBodyScale = 0.6f;
 
@@ -54,6 +58,7 @@ namespace Unleash.Enemies.EditorTools
             LabEnemyArtGenerator.GenerateAll();
             LabSfxGenerator.GenerateAll();
             LabCharacterArtBuilder.BuildAll();
+            LabQuadrupedArtBuilder.BuildAll(); // 근접 적: 4족보행 허스크
             AssetDatabase.Refresh();
             ImportArt();
             lit = AssetDatabase.LoadAssetAtPath<Material>(LitMat);
@@ -86,6 +91,10 @@ namespace Unleash.Enemies.EditorTools
             for (int v = 0; v < 2; v++)
             {
                 Single(Art + "/Boss_SmallArm_" + v + ".png", new Vector2(0.5f, 1f));
+            }
+
+            for (int v = 0; v < LabEnemyArtGenerator.LegVariants; v++)
+            {
                 Single(Art + "/Boss_Leg_" + v + ".png", new Vector2(0.5f, 1f));
             }
         }
@@ -369,17 +378,19 @@ namespace Unleash.Enemies.EditorTools
             const float torsoY = 0.55f;
             const float px = 1f / 16f;
 
-            // 다리 6 (몸통 뒤) — 사람 다리(바지/맨발)가 뒤섞여 있다
-            float[] legX = { -1.65f, -1.15f, -0.55f, 0.55f, 1.15f, 1.65f };
-            float[] legAng = { -72f, -60f, -48f, 48f, 60f, 72f };
+            // 다리 7 (몸통 뒤, 왼쪽 4 · 오른쪽 3 의 비대칭) — 사람 다리(바지/맨발/가운)가 뒤섞여 있다
+            float[] legX = { -1.95f, -1.45f, -0.95f, -0.45f, 0.65f, 1.2f, 1.75f };
+            float[] legAng = { -78f, -66f, -54f, -42f, 46f, 60f, 74f };
+            float[] legLen = { 1.1f, 0.95f, 1.15f, 0.85f, 1f, 1.2f, 0.9f };
             List<Transform> legs = new List<Transform>();
             for (int i = 0; i < legX.Length; i++)
             {
                 GameObject pivot = Child("Leg_" + i, rig.transform, new Vector3(legX[i], torsoY + 0.5f, 0f));
                 pivot.transform.localRotation = Quaternion.Euler(0f, 0f, legAng[i]);
                 GameObject spr = Child("Sprite", pivot.transform, Vector3.zero);
-                SpriteRenderer lsr = Sprite(spr, S("Boss_Leg_" + (i % 2)), true, 0);
+                SpriteRenderer lsr = Sprite(spr, S("Boss_Leg_" + (i % LabEnemyArtGenerator.LegVariants)), true, 0);
                 lsr.flipX = legX[i] < 0f;
+                spr.transform.localScale = new Vector3(1f, legLen[i], 1f);
                 legs.Add(pivot.transform);
             }
 
@@ -468,8 +479,16 @@ namespace Unleash.Enemies.EditorTools
         /// </summary>
         private static void ApplyHuskVisual(Transform visual)
         {
-            LabCharacterSkin skin = AssetDatabase.LoadAssetAtPath<LabCharacterSkin>(LabCharacterArtBuilder.HuskSkin);
-            LabCharacterSkin glowSkin = AssetDatabase.LoadAssetAtPath<LabCharacterSkin>(LabCharacterArtBuilder.HuskGlowSkin);
+            // 4족보행 스킨이 있으면 그것을, 없으면 기존 2족 허스크
+            LabCharacterSkin skin = AssetDatabase.LoadAssetAtPath<LabCharacterSkin>(LabQuadrupedArtBuilder.SkinPath);
+            LabCharacterSkin glowSkin = AssetDatabase.LoadAssetAtPath<LabCharacterSkin>(LabQuadrupedArtBuilder.GlowSkinPath);
+            bool quad = skin != null && glowSkin != null;
+            if (!quad)
+            {
+                skin = AssetDatabase.LoadAssetAtPath<LabCharacterSkin>(LabCharacterArtBuilder.HuskSkin);
+                glowSkin = AssetDatabase.LoadAssetAtPath<LabCharacterSkin>(LabCharacterArtBuilder.HuskGlowSkin);
+            }
+
             if (skin == null)
             {
                 Debug.LogWarning("[LabEnemyPrefabBuilder] Husk 스킨이 없습니다 (UNLEASH/Characters/Build Character Skins).");
@@ -481,8 +500,17 @@ namespace Unleash.Enemies.EditorTools
                 Object.DestroyImmediate(old, true);
             }
 
-            visual.localPosition = new Vector3(0f, 0.12f, 0f);
-            visual.localScale = new Vector3(HuskScale, HuskScale, 1f);
+            if (quad)
+            {
+                // 32x32 프레임, 발 위치 = 피벗 → 오브젝트 원점(허리 높이) 아래 0.45 에 발바닥
+                visual.localPosition = new Vector3(0f, -QuadFootDrop, 0f);
+                visual.localScale = new Vector3(QuadScale, QuadScale, 1f);
+            }
+            else
+            {
+                visual.localPosition = new Vector3(0f, 0.12f, 0f);
+                visual.localScale = new Vector3(HuskScale, HuskScale, 1f);
+            }
             SpriteRenderer sr = visual.GetComponent<SpriteRenderer>();
             sr.sprite = FirstFrame(skin);
             sr.flipX = false;
@@ -549,7 +577,9 @@ namespace Unleash.Enemies.EditorTools
                     Object.DestroyImmediate(s);
                 }
 
-                LabShadowShield shield = AddShield(root, 100f, 110f, 3f, 40f, new Vector2(0f, 0.3f), new Vector3(0f, 0.2f, 0f), 2.8f, -1);
+                bool quadVisual = visual != null && visual.GetComponent<LabCharacterAnimator>() != null
+                    && visual.GetComponent<LabCharacterAnimator>().Skin == AssetDatabase.LoadAssetAtPath<LabCharacterSkin>(LabQuadrupedArtBuilder.SkinPath);
+                LabShadowShield shield = AddShield(root, 100f, 110f, 3f, 40f, new Vector2(0f, quadVisual ? 0.05f : 0.3f), new Vector3(0f, quadVisual ? 0.02f : 0.2f, 0f), 2.8f, -1);
 
                 LabMobCombat combat = root.GetComponent<LabMobCombat>();
                 if (combat == null)
@@ -565,6 +595,25 @@ namespace Unleash.Enemies.EditorTools
                 if (hitbox != null && hitbox.GetComponent<LabEnemyHitRelay>() == null)
                 {
                     hitbox.gameObject.AddComponent<LabEnemyHitRelay>();
+                }
+
+                if (quadVisual)
+                {
+                    // 4족 체형: 낮고 길다 → 총알 판정(피격 트리거)을 조금 키우고 몸 중심 쪽으로, 벽 충돌체도 길이에 맞게
+                    CircleCollider2D hc = hitbox != null ? hitbox.GetComponent<CircleCollider2D>() : null;
+                    if (hc != null)
+                    {
+                        hc.radius = 0.62f;
+                        hc.offset = new Vector2(0f, 0f);
+                    }
+
+                    Transform wb = root.transform.Find("WallBlocker");
+                    CircleCollider2D wc = wb != null ? wb.GetComponent<CircleCollider2D>() : null;
+                    if (wc != null)
+                    {
+                        wc.radius = 0.36f;
+                        wc.offset = new Vector2(0f, -0.1f);
+                    }
                 }
 
                 Monster monster = root.GetComponent<Monster>();

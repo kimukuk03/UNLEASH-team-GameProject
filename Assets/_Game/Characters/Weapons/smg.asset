@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d0338608ba23a940a12880e87386bfb, type: 3}
+  m_Name: smg
+  m_EditorClassIdentifier: 
+  id: smg
+  displayName: VX-9 SMG
+  role: RAPID FIRE - STEADY STREAM
+  accent: {r: 1, g: 0.9, b: 0.4, a: 1}
+  sprite: {fileID: 21300000, guid: 92bcaf9d7176bab43ac7150d4e8a896e, type: 3}
+  spriteScale: 0.85
+  muzzleTipX: 0.75
+  bulletPrefab: {fileID: 5335024122830497398, guid: 0d87c969c2a58e141af87b4601b8ffd8, type: 3}
+  muzzlePrefab: {fileID: 7857945179099351153, guid: 2eb9a7cce6899c647a1d26609b72ab9d, type: 3}
+  automatic: 1
+  fireInterval: 0.085
+  pellets: 1
+  spread: 3
+  bloomPerShot: 2.5
+  magSize: 30
+  reserveMax: 180
+  startReserve: 60
+  pickupReserve: 60
+  reloadTime: 1.3
+  recoil: 0.55
+  shake: 0.03
+  shakeTime: 0.04
+  fireSfx: gun_smg
+  reloadSfx: gun_reload
+  ejectShell: 1

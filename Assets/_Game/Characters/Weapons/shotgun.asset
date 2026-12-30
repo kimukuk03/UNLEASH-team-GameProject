@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d0338608ba23a940a12880e87386bfb, type: 3}
+  m_Name: shotgun
+  m_EditorClassIdentifier: 
+  id: shotgun
+  displayName: PUMP SHOTGUN
+  role: CLOSE RANGE - HEAVY SPREAD
+  accent: {r: 1, g: 0.55, b: 0.25, a: 1}
+  sprite: {fileID: 21300000, guid: 56872804f9577a146bf3ef776b17e46a, type: 3}
+  spriteScale: 0.85
+  muzzleTipX: 1.125
+  bulletPrefab: {fileID: 2372584980344615904, guid: 87c6c8be1b94bfd43a0ac32948a6d9ef, type: 3}
+  muzzlePrefab: {fileID: 3652449714920296489, guid: d4584a1c3efb24a45873891fd8313105, type: 3}
+  automatic: 0
+  fireInterval: 0.85
+  pellets: 7
+  spread: 30
+  bloomPerShot: 0
+  magSize: 6
+  reserveMax: 36
+  startReserve: 12
+  pickupReserve: 12
+  reloadTime: 1.5
+  recoil: 2.4
+  shake: 0.17
+  shakeTime: 0.12
+  fireSfx: gun_shotgun
+  reloadSfx: gun_reload
+  ejectShell: 1
